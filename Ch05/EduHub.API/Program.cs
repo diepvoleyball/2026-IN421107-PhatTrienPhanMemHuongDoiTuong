@@ -90,8 +90,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization(Policies.Configure);
 
-// TODO 5.1: CORS — AddCors với policy tên "EduHubWeb": chỉ cho origin trong Cors:AllowedOrigins,
-//           method GET/POST/DELETE, header Authorization và Content-Type (KHÔNG dùng AllowAnyOrigin)
+// --- CORS: chỉ cho phép web front-end đã biết gọi API từ trình duyệt ---
+builder.Services.AddCors(o => o.AddPolicy("EduHubWeb", p => p
+    .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .WithMethods("GET", "POST", "DELETE")
+    .WithHeaders("Authorization", "Content-Type")));
 
 // --- Rate limiting: chống dò mật khẩu và thử QR hàng loạt ---
 builder.Services.AddRateLimiter(o =>
@@ -116,13 +119,18 @@ using (var scope = app.Services.CreateScope())
         scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>());
 }
 
-// TODO 5.2: khi KHÔNG phải môi trường Development: app.UseHsts() và app.UseHttpsRedirection()
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();               // trình duyệt luôn dùng HTTPS với site này
+    app.UseHttpsRedirection();   // http:// tự chuyển sang https://
+}
+
 
 app.UseSwagger();
 app.UseSwaggerUI();
-// TODO 5.3: app.UseCors("EduHubWeb");   // đặt trước Authentication
-app.UseAuthentication();   // phải đứng TRƯỚC UseAuthorization
-app.UseRateLimiter();      // đặt sau Authentication để giới hạn theo từng người dùng
+app.UseCors("EduHubWeb");   // đặt TRƯỚC Authentication
+app.UseAuthentication();    // phải đứng TRƯỚC UseAuthorization
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
