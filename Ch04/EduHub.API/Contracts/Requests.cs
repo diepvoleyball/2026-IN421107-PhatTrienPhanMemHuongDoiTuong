@@ -6,8 +6,8 @@ namespace EduHub.API.Contracts;
 // Request DTO. [ApiController] tự trả 400 (ValidationProblemDetails) khi dữ liệu không hợp lệ.
 public class CreateEventRequest
 {
-    // TODO [Nhiệm vụ 3] Thêm DataAnnotations:
-    //  Name: [Required(ErrorMessage = "Tên sự kiện không được để trống.")] và [StringLength(200)]
+    [Required(ErrorMessage = "Tên sự kiện không được để trống.")]
+    [StringLength(200)]
     public string Name { get; init; } = string.Empty;
 
     [StringLength(2000)]
@@ -19,10 +19,10 @@ public class CreateEventRequest
     [StringLength(200)]
     public string? Location { get; init; }
 
-    // TODO [Nhiệm vụ 3] Thêm [FutureDate] (đã có sẵn trong EduHub.API/Validation)
+    [FutureDate]
     public DateTime StartTime { get; init; }
 
-    // TODO [Nhiệm vụ 3] Thêm [Range(1, 10000, ErrorMessage = "Capacity phải lớn hơn 0.")]
+    [Range(1, 10000, ErrorMessage = "Capacity phải lớn hơn 0.")]
     public int Capacity { get; init; }
 }
 
